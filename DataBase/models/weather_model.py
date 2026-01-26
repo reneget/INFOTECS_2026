@@ -16,7 +16,7 @@ weather_model_logger = logging.getLogger(__name__)
 class Weather(Base):
     __tablename__ = 'weather'
 
-    id = Column(Integer, primary_key=True, autoincrement=True, nullable=False)  # Оставлено просто как хороший тон программирования
+    id = Column(Integer, primary_key=True, autoincrement=True, nullable=False)
     temperature = Column(Float, unique=False, nullable=False)
     humidity = Column(Float, unique=False, nullable=False)
     wind_speed = Column(Float, unique=False, nullable=False)
@@ -35,4 +35,4 @@ class Weather(Base):
         try:
             return f'Weather(id={self.id}, temperature={self.temperature}, humidity={self.humidity}, wind_speed={self.wind_speed}, precipitation={self.precipitation}, pressure={self.pressure})'
         except Exception as e:
-            weather_model_logger.error(f'Error from returning of string format Cities model', exc_info=True)
+            weather_model_logger.error(f'Error from returning of string format Weather model', exc_info=True)
