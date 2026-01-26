@@ -34,11 +34,11 @@ async def weather_updater():
                                         last_update=datetime.datetime.now(),
                                         weather_data=new_weather
                                     )
-                        except Exception as e:
+                        except Exception:
                             weather_updater_logger.error(f'Error updating weather for city {city.name}', exc_info=True)
                 else:
                     weather_updater_logger.debug('No cities found in database')
-            except Exception as e:
+            except Exception:
                 weather_updater_logger.error('Error in weather updater cycle', exc_info=True)
             finally:
                 db.close()
@@ -47,7 +47,7 @@ async def weather_updater():
     except asyncio.CancelledError:
         weather_updater_logger.info('Weather updater task cancelled')
         raise
-    except Exception as e:
+    except Exception:
         weather_updater_logger.error('Fatal error in weather updater', exc_info=True)
     finally:
         await client.close()

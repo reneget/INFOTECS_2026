@@ -1,6 +1,7 @@
-import logging
 import datetime
-from sqlalchemy import Column, Integer, String, Float, DateTime
+import logging
+
+from sqlalchemy import Column, DateTime, Float, Integer, String
 from sqlalchemy.orm import relationship
 
 from DataBase.core.db_connection import Base
@@ -32,5 +33,5 @@ class City(Base):
     def __repr__(self):
         try:
             return f'Cities(id={self.id}, name={self.name}, latitude={self.latitude}, longitude={self.longitude}, last_update={self.last_update}, create_time={self.create_time})'
-        except Exception as e:
-            city_model_logger.error(f'Error from returning of string format Cities model', exc_info=True)
+        except Exception:
+            city_model_logger.error('Error from returning of string format Cities model', exc_info=True)

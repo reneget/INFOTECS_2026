@@ -1,5 +1,5 @@
 import logging
-from typing import List, Dict, Any, Optional
+from typing import Any
 
 import httpx
 from fastapi import HTTPException
@@ -19,14 +19,14 @@ class APIClient:
     async def __aenter__(self) -> "APIClient":
         return self
 
-    async def __aexit__(self, exc_type: Optional[type[BaseException]], exc_val: Optional[BaseException],
-                        exc_tb: Optional[Any]) -> None:
+    async def __aexit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None,
+                        exc_tb: Any | None) -> None:
         await self.close()
 
     async def close(self) -> None:
         await self.client.aclose()
 
-    async def get_weather_by_coordinates(self, latitude: float, longitude: float) -> Dict[str, Any]:
+    async def get_weather_by_coordinates(self, latitude: float, longitude: float) -> dict[str, Any]:
         try:
             api_client_logger.info('Request to get weather by coordinates')
             params = {
@@ -53,11 +53,11 @@ class APIClient:
             api_client_logger.error('Error getting weather', exc_info=True)
             raise HTTPException(status_code=e.response.status_code, detail=e.response.text)
 
-        except Exception as e:
+        except Exception:
             api_client_logger.error('Error getting weather', exc_info=True)
             raise
 
-    async def get_city_coordinates(self, city_name: str) -> Dict[str, Any]:
+    async def get_city_coordinates(self, city_name: str) -> dict[str, Any]:
         try:
             api_client_logger.info(f'Request to get coordinates for city: {city_name}')
             geocoding_url = "https://geocoding-api.open-meteo.com/v1/search"
@@ -90,7 +90,7 @@ class APIClient:
             api_client_logger.error('Error getting city coordinates', exc_info=True)
             raise HTTPException(status_code=e.response.status_code, detail=e.response.text)
 
-        except Exception as e:
+        except Exception:
             api_client_logger.error('Error getting city coordinates', exc_info=True)
             raise
 
@@ -98,8 +98,8 @@ class APIClient:
             self,
             city_name: str,
             target_time: str,
-            parameters: List[str]
-    ) -> Dict[str, Any]:
+            parameters: list[str]
+    ) -> dict[str, Any]:
         try:
             api_client_logger.info(f'Request to get weather for {city_name} at {target_time}')
 

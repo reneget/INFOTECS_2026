@@ -1,6 +1,6 @@
 import logging
 
-from sqlalchemy import Column, Integer, Float, ForeignKey
+from sqlalchemy import Column, Float, ForeignKey, Integer
 from sqlalchemy.orm import relationship
 
 from DataBase.core.db_connection import Base
@@ -34,5 +34,5 @@ class Weather(Base):
     def __repr__(self):
         try:
             return f'Weather(id={self.id}, temperature={self.temperature}, humidity={self.humidity}, wind_speed={self.wind_speed}, precipitation={self.precipitation}, pressure={self.pressure})'
-        except Exception as e:
-            weather_model_logger.error(f'Error from returning of string format Weather model', exc_info=True)
+        except Exception:
+            weather_model_logger.error('Error from returning of string format Weather model', exc_info=True)

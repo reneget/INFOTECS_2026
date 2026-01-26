@@ -1,6 +1,6 @@
-from pydantic import BaseModel
 import datetime
-from typing import Optional
+
+from pydantic import BaseModel
 
 
 class WeatherResponse(BaseModel):
@@ -19,4 +19,4 @@ class CityWithWeatherResponse(BaseModel):
     longitude: float
     last_update: datetime.datetime
     create_time: datetime.datetime
-    weather: Optional[WeatherResponse] = None
+    weather: WeatherResponse | None = None

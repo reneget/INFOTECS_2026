@@ -1,14 +1,14 @@
 import datetime
 import logging
-from typing import List
 
-from fastapi import APIRouter, status, HTTPException, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from DataBase.core.db_connection import get_db
 from DataBase.repositories import CityRepo
-from . import pydantic_models as pd_models
+
 from ..api_client import APIClient
+from . import pydantic_models as pd_models
 
 logging.basicConfig(
     level=logging.INFO,
@@ -85,10 +85,10 @@ async def add_city_api(
         )
 
 
-@weather_router.get('/all-cities', response_model=List[pd_models.CityWithWeatherResponse])
+@weather_router.get('/all-cities', response_model=list[pd_models.CityWithWeatherResponse])
 async def cities_list_api(db: Session = Depends(get_db)):
     try:
-        weather_logger.info(f'Request to get cities list with weather')
+        weather_logger.info('Request to get cities list with weather')
         cities_list = CityRepo(db).get_all_cites()
 
         if cities_list is None:
@@ -112,7 +112,7 @@ async def cities_list_api(db: Session = Depends(get_db)):
 async def weather_by_city_name_and_time_api(
         city_name: str = Query(...),
         time: str = Query(...),
-        parameters: List[str] = Query(
+        parameters: list[str] = Query(
             default=["temperature", "humidity", "wind_speed", "precipitation"],
         )
 ):

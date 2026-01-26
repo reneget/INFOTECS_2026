@@ -1,6 +1,5 @@
 import datetime
 import logging
-from typing import Optional, Type, Dict
 
 from sqlalchemy.orm import Session, joinedload
 
@@ -27,20 +26,20 @@ class CityRepo:
             city_repo_logger.info(f'Successful add city [{repr(city)}] in the database')
             return city
         except Exception:
-            city_repo_logger.error(f'Error when adding a new city in the database', exc_info=True)
+            city_repo_logger.error('Error when adding a new city in the database', exc_info=True)
             self.db.rollback()
             return None
 
-    def get_all_cites(self) -> list[Type[City]] | None:
+    def get_all_cites(self) -> list[type[City]] | None:
         try:
             cites = self.db.query(City).options(joinedload(City.weather)).all()
             city_repo_logger.info('Successfully retrieving list of all cites from the database')
             return cites
         except Exception:
-            city_repo_logger.error(f'Error when getting all cites from DataBase', exc_info=True)
+            city_repo_logger.error('Error when getting all cites from DataBase', exc_info=True)
             return None
 
-    def get_city_by_id(self, id: int) -> Optional[City] | None:
+    def get_city_by_id(self, id: int) -> City | None | None:
         try:
             city = self.db.query(City).filter(City.id == id).first()
             city_repo_logger.info(f'Successfully retrieving the city [{repr(city)}] from the database')
@@ -49,7 +48,7 @@ class CityRepo:
             city_repo_logger.error(f'Error when getting city [{id}] from DataBase', exc_info=True)
             return None
 
-    def update_city_weather(self, id: int, last_update: datetime.datetime, weather_data: Dict[str, float]) -> Type[
+    def update_city_weather(self, id: int, last_update: datetime.datetime, weather_data: dict[str, float]) -> type[
                                                                                                                   City] | None:
         city = self.get_city_by_id(id)
         if not city:
@@ -85,7 +84,7 @@ class CityRepo:
             self.db.rollback()
             return None
 
-    def delete_city(self, id: int) -> Type[City] | None:
+    def delete_city(self, id: int) -> type[City] | None:
         city = self.get_city_by_id(id)
         try:
             if city:

@@ -1,12 +1,13 @@
-from contextlib import asynccontextmanager
-from fastapi import FastAPI
-import uvicorn
-import logging
 import asyncio
-from weather_updater import weather_updater
-from DataBase.core.db_connection import create_tables
+import logging
+from contextlib import asynccontextmanager
+
+import uvicorn
+from fastapi import FastAPI
 
 import API
+from DataBase.core.db_connection import create_tables
+from weather_updater import weather_updater
 
 logging.basicConfig(
     level=logging.INFO,
