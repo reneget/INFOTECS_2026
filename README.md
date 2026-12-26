@@ -1,146 +1,139 @@
 # INFOTECS_2026
-## Структура проекта
 
-```
-INFOTECS_2026/
-├── API/                          # API модуль
-│   ├── __init__.py
-│   ├── api_client.py             # Клиент для работы с open-meteo
-│   └── routs/                    
-│       ├── __init__.py
-│       ├── pydantic_models.py    # Pydantic модели
-│       └── weather.py            # роутер погоды
-├── DataBase/                     # Модуль базы данных
-│   ├── __init__.py
-│   ├── core/                    
-│   │   ├── __init__.py
-│   │   └── db_connection.py      # конект к БД
-│   ├── models/                   # SQLAlchemy модели
-│   │   ├── __init__.py
-│   │   ├── city_model.py         # ORM одель города
-│   │   └── weather_model.py      # ORM модель погоды
-│   └── repositories/             
-│       ├── __init__.py
-│       └── city_repo.py          # Репозиторий для работы с городами
-├── data/                         
-│   └── DB.db                     # SQLite база данных
-├── tests/                        # Unit тесты
-│   ├── __init__.py
-│   ├── requirements.txt          # Зависимости для тестов
-│   └── test_weather_api.py       # Тесты API эндпоинтов
-├── script.py                     # Главный файл приложения
-├── weather_updater.py            # Фоновый процесс обновления погоды
-├── requirements.txt              # Зависимости проекта
-└── README.md                     # Документация проекта
-```
+Тестовое задание стажировки INFOTECS 2026 «Python Разработчик»: REST-сервис
+погоды на FastAPI, который хранит города в SQLite и берёт текущую погоду и
+почасовой прогноз из [Open-Meteo](https://open-meteo.com/).
 
-## Быстрый старт
+## Возможности
 
-### Установка зависимостей
+- текущая погода по координатам: температура, влажность, ветер, осадки и
+  давление;
+- добавление города в локальную базу и сразу её заполнение погодой;
+- список сохранённых городов с последней погодой;
+- погода в произвольном городе на выбранный час по данным Open-Meteo;
+- фоновое обновление погоды для сохранённых городов;
+- healthcheck и автоматическая документация Swagger/OpenAPI.
+
+## Стек
+
+- Python, FastAPI, Uvicorn
+- SQLAlchemy 2 + SQLite (`data/DB.db`)
+- httpx для запросов к Open-Meteo (без API-ключа)
+- pytest + pytest-mock для тестов
+
+## Запуск
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### Запуск приложения
-
-```bash
 python script.py
 ```
 
-Приложение будет доступно по адресу: `http://127.0.0.1:8000`
+Приложение поднимается на `http://127.0.0.1:8000`:
 
-### Документация API
-- Swagger UI: `http://127.0.0.1:8000/docs`
+- Swagger UI: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
 
-## API Эндпоинты
+При старте приложение создаёт таблицы в `data/DB.db` (файл появляется
+автоматически) и запускает фоновый `weather_updater`. Каждые 60 секунд он
+проверяет сохранённые города и обновляет погоду тем, у кого `last_update`
+старше 15 минут. При добавлении города погода запрашивается сразу.
 
+## API
 
-### 1. Получение погоды по координатам
+Все маршруты имеют префикс `/weather`.
+
+### 1. Погода по координатам
 
 **GET** `/weather/weather-by-coordinates`
 
-**Параметры:** `latitude` (float), `longitude` (float)
+Параметры: `latitude` (float), `longitude` (float).
 
 ```bash
-curl -X GET "http://127.0.0.1:8000/weather/weather-by-coordinates?latitude=55.7558&longitude=37.6173"
+curl "http://127.0.0.1:8000/weather/weather-by-coordinates?latitude=55.7558&longitude=37.6173"
 ```
 
----
-
-### 2. Добавление города
+### 2. Добавить город
 
 **POST** `/weather/add-city`
 
-**Параметры:** `name` (string), `latitude` (float), `longitude` (float)
+Параметры: `name` (string), `latitude` (float), `longitude` (float).
 
 ```bash
 curl -X POST "http://127.0.0.1:8000/weather/add-city?name=Moscow&latitude=55.7558&longitude=37.6173"
 ```
 
----
-
-### 3. Получение списка всех городов с погодой
+### 3. Города с погодой
 
 **GET** `/weather/all-cities`
 
 ```bash
-curl -X GET "http://127.0.0.1:8000/weather/all-cities"
+curl "http://127.0.0.1:8000/weather/all-cities"
 ```
 
----
-
-### 4. Получение погоды по названию города и времени
+### 4. Погода по городу и времени
 
 **GET** `/weather/weather-by-city-name-and-time`
 
-**Параметры:** `city_name` (string), `time` (string), `parameters` (array, опционально)
-
-Доступные параметры: `temperature`, `humidity`, `wind_speed`, `precipitation`
+Параметры: `city_name` (string), `time` (string, `YYYY-MM-DD HH:MM` или
+`YYYY-MM-DD`), `parameters` (повторяемый список: `temperature`, `humidity`,
+`wind_speed`, `precipitation`; по умолчанию все четыре). Координаты города
+определяются через geocoding Open-Meteo, погода берётся из почасового
+прогноза на указанную дату.
 
 ```bash
-curl -X GET "http://127.0.0.1:8000/weather/weather-by-city-name-and-time?city_name=Moscow&time=2024-01-01%2012:00&parameters=temperature&parameters=humidity"
+curl "http://127.0.0.1:8000/weather/weather-by-city-name-and-time?city_name=Moscow&time=2024-01-01%2012:00&parameters=temperature&parameters=humidity"
 ```
 
----
-
-### 5. Проверка здоровья сервиса
+### 5. Проверка состояния
 
 **GET** `/weather/health`
 
 ```bash
-curl -X GET "http://127.0.0.1:8000/weather/health"
+curl "http://127.0.0.1:8000/weather/health"
 ```
 
----
-## Запуск тестов
-
-Для запуска тестов установите зависимости из `tests/requirements.txt`:
+## Тесты
 
 ```bash
 pip install -r tests/requirements.txt
-```
-
-Затем запустите тесты:
-
-```bash
 pytest tests/
 ```
----
-## Техническое Задание
 
-Проект созданный в рамках тестового задания стажировки INFOTECS 2026 "Python Разработчик", см. файл [Тестовое задание.pdf](data/Тестовое_задание.pdf) для деталей
+Тесты используют `TestClient` и моки для Open-Meteo и репозитория, поэтому
+сеть и реальная база для них не нужны.
 
----
+## Структура проекта
 
-## 📝 Лицензия
+```text
+INFOTECS_2026/
+├── API/
+│   ├── api_client.py             # клиент Open-Meteo (forecast + geocoding)
+│   └── routs/
+│       ├── pydantic_models.py    # Pydantic-схемы ответов
+│       └── weather.py            # роутер /weather/*
+├── DataBase/
+│   ├── core/db_connection.py     # подключение к SQLite, create_tables
+│   ├── models/                   # SQLAlchemy-модели City и Weather
+│   └── repositories/city_repo.py # репозиторий городов и погоды
+├── data/                         # DB.db (создаётся при запуске) и ТЗ
+├── tests/test_weather_api.py     # unit-тесты API
+├── script.py                     # точка входа: FastAPI + фоновый updater
+├── weather_updater.py            # периодическое обновление погоды
+├── requirements.txt
+└── ruff.toml
+```
 
-Этот проект лицензирован под MIT License - см. файл [LICENSE](LICENSE) для деталей.
+## Техническое задание
 
----
+Проект создан в рамках стажировки INFOTECS 2026. Полное ТЗ —
+[Тестовое задание.pdf](data/Тестовое_задание.pdf).
 
-## 👥 Авторы
+## Автор
 
-- **[reneget_](https://github.com/reneget)**
+- [reneget_](https://github.com/reneget)
 
----
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE).
